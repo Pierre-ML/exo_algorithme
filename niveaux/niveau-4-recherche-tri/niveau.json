@@ -1,0 +1,5 @@
+{
+  "numero": 4,
+  "titre": "Recherche et tri",
+  "description": "Chercher une valeur et trier un tableau avec les algorithmes classiques, et comparer leur coût avec la notation Big O."
+}

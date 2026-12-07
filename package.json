@@ -1,0 +1,11 @@
+{
+  "name": "exo-algorithme",
+  "version": "1.0.0",
+  "description": "Parcours d'entrainement a l'algorithmique en JavaScript",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node serveur.js",
+    "test": "node outils/verifier.js"
+  }
+}
