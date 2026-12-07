@@ -1,0 +1,40 @@
+---
+const { total } = Astro.props;
+---
+
+<section aria-label="Progression" class="stats stats-vertical lg:stats-horizontal bg-base-200 border-base-300 w-full border">
+  <div class="stat">
+    <div class="stat-figure">
+      <div class="relative grid size-[5.5rem] place-items-center">
+        <span class="border-base-300 absolute inset-0 rounded-full border-[0.5rem]" aria-hidden="true"></span>
+        <div
+          class="radial-progress text-primary text-lg font-bold"
+          style="--value:0; --size:5.5rem; --thickness:0.5rem;"
+          role="progressbar"
+          aria-label="Progression globale"
+          aria-valuenow="0"
+          data-radial-global
+        >
+          0%
+        </div>
+      </div>
+    </div>
+    <div class="stat-title">Exos réussis</div>
+    <div class="stat-value text-primary tabular-nums">
+      <span data-champ="ok">0</span><span class="text-base-content/40"> / </span><span data-champ="total">{total}</span>
+    </div>
+    <div class="stat-desc"><span data-champ="restants">{total}</span> à faire</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-title">Tests réussis</div>
+    <div class="stat-value tabular-nums"><span data-champ="tests-ok">0</span></div>
+    <div class="stat-desc">sur <span data-champ="tests-total">0</span> tests lancés</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-title">Niveau en cours</div>
+    <div class="stat-value text-2xl" data-champ="niveau-numero">Niveau 0</div>
+    <div class="stat-desc whitespace-normal" data-champ="niveau-titre">&nbsp;</div>
+  </div>
+</section>

@@ -3,10 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+import { listerExos as lireExos } from "./src/lib/exos.js";
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
+const DIST = path.join(RACINE, "dist");
 const PORT = Number(process.env.PORT) || 5050;
 const SANS_OUVERTURE = process.argv.includes("--no-open");
+// Servis depuis la racine du dépôt : moteur d'exécution, cours, exos et tests.
 const PREFIXES = ["/site/", "/niveaux/", "/tests/"];
 
 const MIME = {
@@ -18,70 +21,16 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".map": "application/json; charset=utf-8",
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
 };
 
 const aplatir = (p) => p.split(path.sep).join("/");
-
-function lireJson(fichier) {
-  try {
-    return JSON.parse(fs.readFileSync(fichier, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
-function listerExos() {
-  const dossierNiveaux = path.join(RACINE, "niveaux");
-  let entrees = [];
-  try {
-    entrees = fs.readdirSync(dossierNiveaux, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const niveaux = [];
-  for (const n of entrees) {
-    if (!n.isDirectory()) continue;
-    const meta = lireJson(path.join(dossierNiveaux, n.name, "niveau.json"));
-    if (!meta) continue;
-    const exos = [];
-    let sous = [];
-    try {
-      sous = fs.readdirSync(path.join(dossierNiveaux, n.name), { withFileTypes: true });
-    } catch {}
-    sous.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-    for (const e of sous) {
-      if (!e.isDirectory()) continue;
-      const dossier = path.join(dossierNiveaux, n.name, e.name);
-      const fichierExo = path.join(dossier, "exo.js");
-      if (!fs.existsSync(fichierExo)) continue;
-      let titre = e.name;
-      try {
-        const md = fs.readFileSync(path.join(dossier, "ressource.md"), "utf8");
-        const m = /^# (.+)$/m.exec(md);
-        if (m) titre = m[1].trim();
-      } catch {}
-      const test = `tests/${n.name}/${e.name}.test.js`;
-      exos.push({
-        id: e.name,
-        titre,
-        chemin: `niveaux/${n.name}/${e.name}/`,
-        test: fs.existsSync(path.join(RACINE, test)) ? test : null,
-        cheminAbsolu: aplatir(fichierExo),
-      });
-    }
-    niveaux.push({
-      id: n.name,
-      numero: Number(meta.numero) || 0,
-      titre: meta.titre ?? n.name,
-      description: meta.description ?? "",
-      exos,
-    });
-  }
-  niveaux.sort((a, b) => a.numero - b.numero);
-  return niveaux;
-}
+const listerExos = () => lireExos(RACINE);
 
 // ───── Évènements (SSE) ─────
 const clients = new Set();
@@ -113,17 +62,30 @@ function surveiller(dossier) {
   }
 }
 
-function servirFichier(req, res, fichier) {
+function introuvable(res) {
+  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+  res.end("Introuvable");
+}
+
+// Sert un fichier ; `siAbsent` remplace la réponse 404 par défaut.
+function servirFichier(req, res, fichier, siAbsent = introuvable) {
   fs.stat(fichier, (err, st) => {
-    if (err || !st.isFile()) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
-      res.end("Introuvable");
-      return;
-    }
+    if (err || !st.isFile()) return siAbsent(req, res);
     const type = MIME[path.extname(fichier).toLowerCase()] || "application/octet-stream";
     res.writeHead(200, { "Content-Type": type, "Content-Length": st.size, "Cache-Control": "no-store" });
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(fichier).on("error", () => res.destroy()).pipe(res);
+  });
+}
+
+// 404 propre : la page 404 du build si elle existe.
+function page404(req, res) {
+  fs.readFile(path.join(DIST, "404.html"), (err, contenu) => {
+    res.writeHead(404, {
+      "Content-Type": err ? "text/plain; charset=utf-8" : "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    res.end(req.method === "HEAD" ? undefined : err ? "Introuvable" : contenu);
   });
 }
 
@@ -166,18 +128,37 @@ const serveur = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname === "/") pathname = "/site/index.html";
-  if (!PREFIXES.some((p) => pathname.startsWith(p))) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
-    res.end("Introuvable");
+  if (PREFIXES.some((p) => pathname.startsWith(p))) {
+    const fichier = path.resolve(RACINE, "." + pathname);
+    if (!fichier.startsWith(RACINE + path.sep)) {
+      res.writeHead(403).end("Interdit");
+      return;
+    }
+    servirFichier(req, res, fichier);
     return;
   }
-  const fichier = path.resolve(RACINE, "." + pathname);
-  if (!fichier.startsWith(RACINE + path.sep)) {
+
+  // Interface : le build Astro (dist/). Une URL de dossier sert son index.html.
+  if (!fs.existsSync(path.join(DIST, "index.html"))) {
+    res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    res.end("Le site n'est pas construit. Lance : npm run build");
+    return;
+  }
+  const fichier = path.resolve(DIST, "." + pathname);
+  if (fichier !== DIST && !fichier.startsWith(DIST + path.sep)) {
     res.writeHead(403).end("Interdit");
     return;
   }
-  servirFichier(req, res, fichier);
+  fs.stat(fichier, (err, st) => {
+    if (!err && st.isDirectory()) {
+      if (!pathname.endsWith("/")) {
+        res.writeHead(301, { Location: pathname + "/", "Cache-Control": "no-store" }).end();
+        return;
+      }
+      return servirFichier(req, res, path.join(fichier, "index.html"), page404);
+    }
+    servirFichier(req, res, fichier, page404);
+  });
 });
 
 serveur.on("error", (e) => {

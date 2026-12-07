@@ -1,0 +1,54 @@
+---
+import { urlExo } from "../lib/donnees.js";
+
+const { niveaux, niveauActif, exoActif } = Astro.props;
+---
+
+<aside class="bg-base-200 border-base-300 flex min-h-full w-80 max-w-[85vw] flex-col border-r">
+  <div class="bg-base-200/95 border-base-300 sticky top-0 z-10 flex items-center gap-3 border-b px-4 py-3 backdrop-blur">
+    <a href="/" class="flex items-center gap-3">
+      <img src="/favicon.svg" alt="" class="size-8" width="32" height="32" />
+      <span class="text-lg font-bold">Exo <span class="text-primary">Algorithme</span></span>
+    </a>
+  </div>
+
+  <nav aria-label="Niveaux" class="flex-1 p-2">
+    <ul class="menu menu-sm w-full gap-1">
+      <li>
+        <a href="/" class:list={[!niveauActif && "menu-active"]} aria-current={!niveauActif ? "page" : undefined}>
+          Accueil
+        </a>
+      </li>
+      <li class="menu-title mt-2">Niveaux</li>
+      {
+        niveaux.map((n) => (
+          <li>
+            <details open={niveauActif === n.id}>
+              <summary class="font-semibold">
+                <span class="text-primary font-mono">{n.numero}</span>
+                <span class="flex-1 truncate">{n.titre}</span>
+                <span class="text-base-content/60 font-mono text-xs" data-niveau-ok={n.id}>
+                  0/{n.exos.length}
+                </span>
+              </summary>
+              <ul>
+                {n.exos.map((e) => (
+                  <li data-exo={`${n.id}/${e.id}`}>
+                    <a
+                      href={urlExo(n, e)}
+                      class:list={[niveauActif === n.id && exoActif === e.id && "menu-active"]}
+                      aria-current={niveauActif === n.id && exoActif === e.id ? "page" : undefined}
+                    >
+                      <span class="flex-1 truncate">{e.titre}</span>
+                      <span class="min-w-6 text-right text-xs" data-marque />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</aside>

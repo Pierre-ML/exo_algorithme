@@ -1,0 +1,25 @@
+---
+const etapes = [
+  ["Choisis un exo", "Dans le menu de gauche ou dans la liste ci-dessous."],
+  ["Lis le cours", "L'onglet Cours explique la notion avec des exemples."],
+  ["Code dans VS Code", "Complète exo.js puis sauvegarde le fichier."],
+  ["Regarde les tests", "Le site se met à jour tout seul à chaque sauvegarde."],
+];
+---
+
+<section aria-labelledby="mode-emploi">
+  <h2 id="mode-emploi" class="mb-4 text-xl font-bold">Comment ça marche</h2>
+  <ol class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    {
+      etapes.map(([titre, texte], i) => (
+        <li class="bg-base-200 border-base-300 rounded-box flex gap-3 border p-4">
+          <span class="badge badge-primary badge-soft size-8 shrink-0 rounded-full font-mono font-bold">{i + 1}</span>
+          <div>
+            <p class="font-semibold">{titre}</p>
+            <p class="text-base-content/65 mt-0.5 text-sm">{texte}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>

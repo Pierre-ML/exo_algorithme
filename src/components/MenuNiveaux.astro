@@ -1,0 +1,53 @@
+---
+import { urlExo } from "../lib/donnees.js";
+
+const { niveaux } = Astro.props;
+---
+
+<div class="grid gap-4 xl:grid-cols-2">
+  {
+    niveaux.map((n) => (
+      <section id={`niveau-${n.numero}`} class="card bg-base-200 border-base-300 border">
+        <div class="card-body gap-3 p-5">
+          <div class="flex items-start gap-3 sm:min-h-24">
+            <span class="bg-primary/15 text-primary rounded-field grid size-11 shrink-0 place-items-center font-mono text-xl font-bold">
+              {n.numero}
+            </span>
+            <div class="min-w-0 flex-1">
+              <h3 class="card-title text-lg">
+                {n.titre}
+                <span class="badge badge-success badge-soft badge-sm" data-niveau-badge={n.id} hidden>
+                  Terminé
+                </span>
+              </h3>
+              <p class="text-base-content/65 text-sm">{n.description}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <progress
+              class="progress progress-primary flex-1"
+              value="0"
+              max={n.exos.length || 1}
+              data-niveau-barre={n.id}
+            />
+            <span class="text-base-content/70 font-mono text-sm tabular-nums" data-niveau-ok={n.id}>
+              0/{n.exos.length}
+            </span>
+          </div>
+
+          <ul class="menu menu-sm bg-base-100/40 rounded-box w-full gap-0.5 p-1">
+            {n.exos.map((e) => (
+              <li data-exo={`${n.id}/${e.id}`}>
+                <a href={urlExo(n, e)}>
+                  <span class="flex-1">{e.titre}</span>
+                  <span class="min-w-8 text-right text-xs" data-marque />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+</div>

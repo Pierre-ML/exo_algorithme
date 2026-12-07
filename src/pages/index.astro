@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import Compteur from "../components/Compteur.astro";
+import Etapes from "../components/Etapes.astro";
+import MenuNiveaux from "../components/MenuNiveaux.astro";
+import { chargerParcours } from "../lib/donnees.js";
+
+const { niveaux, total } = chargerParcours();
+---
+
+<Base titre="Exo Algorithme">
+  <div class="grid gap-10">
+    <section class="hero bg-base-200 border-base-300 rounded-box border">
+      <div class="hero-content w-full flex-col items-start gap-4 p-6 sm:p-10">
+        <h1 class="text-3xl font-bold sm:text-4xl">Entraîne-toi à l'<span class="text-primary">algorithmique</span></h1>
+        <p class="text-base-content/70 max-w-2xl">
+          Un parcours de {niveaux.length} niveaux pour rattraper ton retard, des bases jusqu'aux structures de données. Tu codes dans VS
+          Code, ce site lit ton cours, lance tes tests et te montre ton algorithme en train de tourner.
+        </p>
+        <a href="#niveaux" class="btn btn-primary" data-reprendre hidden>
+          <span data-reprendre-mot>Commencer</span> : <span data-reprendre-nom></span> →
+        </a>
+      </div>
+    </section>
+
+    <Compteur total={total} />
+
+    <Etapes />
+
+    <section id="niveaux" aria-labelledby="titre-niveaux">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titre-niveaux" class="text-xl font-bold">Tous les niveaux et tous les exos</h2>
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="etat-verif" class="text-base-content/60 text-sm" aria-live="polite">
+            Lance toutes les suites d'un coup pour mettre ta progression à jour.
+          </span>
+          <button id="btn-tout" type="button" class="btn btn-sm">Tout vérifier</button>
+        </div>
+      </div>
+      <progress id="barre-verif" class="progress progress-secondary mb-4 hidden w-full" value="0" max="1"></progress>
+      <MenuNiveaux niveaux={niveaux} />
+    </section>
+  </div>
+</Base>
+
+<script>
+  import "../scripts/accueil.js";
+</script>

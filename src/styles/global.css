@@ -1,0 +1,128 @@
+/* Tailwind ne regarde que src/ : niveaux/ et tests/ ne contiennent aucune classe. */
+@import "tailwindcss" source("../");
+@plugin "daisyui" {
+  themes: false;
+}
+@plugin "@tailwindcss/typography";
+
+/* Thème sombre unique : fond #0e0e0e, texte #ecebe8, orange #fb923c. */
+@plugin "daisyui/theme" {
+  name: "exo";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #0e0e0e;
+  --color-base-200: #171717;
+  --color-base-300: #262626;
+  --color-base-content: #ecebe8;
+  --color-primary: #fb923c;
+  --color-primary-content: #1a1006;
+  --color-secondary: #7dd3fc;
+  --color-secondary-content: #06222f;
+  --color-accent: #fbbf24;
+  --color-accent-content: #231703;
+  --color-neutral: #262626;
+  --color-neutral-content: #d6d3cd;
+  --color-info: #7dd3fc;
+  --color-info-content: #06222f;
+  --color-success: #4ade80;
+  --color-success-content: #052e14;
+  --color-warning: #fbbf24;
+  --color-warning-content: #231703;
+  --color-error: #f87171;
+  --color-error-content: #2b0808;
+
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+}
+
+/* Le lien d'évitement et le défilement des ancres tiennent compte de la barre du haut. */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* ───── Coloration du code (rendu par markdown.js) ───── */
+pre.code {
+  @apply bg-base-200 border-base-300 my-4 overflow-x-auto rounded-box border p-4 font-mono text-[13.5px] leading-relaxed text-base-content;
+}
+.tok-com {
+  @apply text-base-content/45 italic;
+}
+.tok-str {
+  @apply text-lime-400;
+}
+.tok-num {
+  @apply text-amber-400;
+}
+.tok-kw {
+  @apply text-primary;
+}
+.tok-lit {
+  @apply text-pink-400;
+}
+.tok-fn {
+  @apply text-sky-300;
+}
+
+/* ───── Cours (typography) aux couleurs du thème ───── */
+.cours {
+  --tw-prose-body: var(--color-base-content);
+  --tw-prose-headings: var(--color-base-content);
+  --tw-prose-lead: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  --tw-prose-links: var(--color-primary);
+  --tw-prose-bold: var(--color-base-content);
+  --tw-prose-counters: var(--color-primary);
+  --tw-prose-bullets: var(--color-primary);
+  --tw-prose-hr: var(--color-base-300);
+  --tw-prose-quotes: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-captions: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --tw-prose-code: #fcd9b6;
+  --tw-prose-th-borders: var(--color-base-300);
+  --tw-prose-td-borders: var(--color-base-300);
+}
+.cours h1 {
+  @apply text-2xl;
+}
+.cours h2 {
+  @apply border-base-300 mt-10 border-b pb-1 text-xl;
+}
+.cours h3 {
+  @apply text-base;
+}
+.cours :not(pre) > code {
+  @apply bg-base-300 rounded-md px-1.5 py-0.5 text-[0.9em] font-normal;
+}
+.cours :not(pre) > code::before,
+.cours :not(pre) > code::after {
+  content: none;
+}
+.cours blockquote {
+  @apply bg-base-200 rounded-r-box py-1 font-normal not-italic;
+}
+.cours blockquote p::before,
+.cours blockquote p::after {
+  content: none;
+}
+.cours pre.code {
+  @apply text-[13.5px];
+}
+.cours pre.code code {
+  @apply bg-transparent p-0 text-base-content;
+}
+.cours th {
+  @apply bg-base-200;
+}

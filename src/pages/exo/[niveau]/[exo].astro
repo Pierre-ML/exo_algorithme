@@ -1,0 +1,82 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { chargerParcours, urlExo } from "../../../lib/donnees.js";
+
+export function getStaticPaths() {
+  const { liste } = chargerParcours();
+  return liste.map(({ n, e }, i) => ({
+    params: { niveau: n.id, exo: e.id },
+    props: { n, e, prec: liste[i - 1] ?? null, suiv: liste[i + 1] ?? null },
+  }));
+}
+
+const { n, e, prec, suiv } = Astro.props;
+const onglets = [
+  ["cours", "Cours"],
+  ["enonce", "Énoncé"],
+  ["tests", "Tests"],
+  ["jeu", "Terrain de jeu"],
+];
+---
+
+<Base titre={e.titre} niveauActif={n.id} exoActif={e.id}>
+  <article id="exo" data-niveau={n.id} data-exo-id={e.id} data-chemin={e.chemin} data-test={e.test ?? ""}>
+    <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-base-content/60 text-sm">
+          <a href="/" class="link link-hover">Accueil</a>
+          <span aria-hidden="true"> › </span>
+          Niveau {n.numero} · {n.titre}
+        </p>
+        <h1 class="mt-1 text-2xl font-bold sm:text-3xl">{e.titre}</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="badge" class="badge badge-lg badge-ghost">Pas encore lancé</span>
+        <button id="btn-tests" class="btn btn-primary" disabled={!e.test}>Lancer les tests</button>
+        <a id="lien-vscode" class="btn" href={`vscode://file/${e.cheminAbsolu}`}>Ouvrir dans VS Code</a>
+      </div>
+    </header>
+
+    <div role="tablist" class="tabs tabs-border mb-6 overflow-x-auto">
+      {
+        onglets.map(([cle, nom]) => (
+          <button type="button" role="tab" class="tab whitespace-nowrap" data-onglet={cle}>
+            {nom}
+          </button>
+        ))
+      }
+    </div>
+
+    <section id="p-cours" data-p="cours" hidden></section>
+    <section id="p-enonce" data-p="enonce" hidden></section>
+    <section id="p-tests" data-p="tests" hidden></section>
+    <section id="p-jeu" data-p="jeu" hidden></section>
+
+    <nav class="border-base-300 mt-12 grid gap-3 border-t pt-6 sm:grid-cols-2" aria-label="Exercices voisins">
+      {
+        prec ? (
+          <a class="btn btn-ghost h-auto justify-start py-3 text-left" href={urlExo(prec.n, prec.e)} rel="prev">
+            <span class="text-base-content/50">←</span>
+            <span class="min-w-0 whitespace-normal">{prec.e.titre}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        suiv ? (
+          <a class="btn btn-ghost h-auto justify-end py-3 text-right" href={urlExo(suiv.n, suiv.e)} rel="next">
+            <span class="min-w-0 whitespace-normal">{suiv.e.titre}</span>
+            <span class="text-base-content/50">→</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<script>
+  import "../../../scripts/exo.js";
+</script>
